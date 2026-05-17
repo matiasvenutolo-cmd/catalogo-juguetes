@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo — Juguetes de Madera</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F7F3ED;
+    --cream-dark: #EDE8DF;
+    --bark: #3D2B1F;
+    --bark-mid: #7A5C47;
+    --bark-light: #B89880;
+    --leaf: #4A6741;
+    --leaf-light: #6E9466;
+    --leaf-pale: #D6E8D2;
+    --clay: #C4714A;
+    --clay-light: #F0D5C4;
+    --white: #FDFBF8;
+    --text: #2A1F17;
+    --text-mid: #6B5244;
+    --text-light: #A08070;
+    --radius: 16px;
+    --radius-sm: 8px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--bark);
+    padding: 48px 32px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(74,103,65,0.3) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 30%, rgba(196,113,74,0.2) 0%, transparent 50%);
+  }
+  .hero-inner { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
+  .hero-tag {
+    display: inline-block;
+    background: var(--leaf);
+    color: var(--leaf-pale);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 6vw, 52px);
+    color: var(--cream);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .hero h1 em { color: var(--bark-light); font-style: italic; }
+  .hero p {
+    color: var(--bark-light);
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--cream-dark);
+    padding: 16px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 180px;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    stroke: var(--text-light);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+    border: 1.5px solid var(--cream-dark);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: var(--cream);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--leaf); }
+  .search-wrap input::placeholder { color: var(--text-light); }
+
+  .filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 8px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1.5px solid var(--cream-dark);
+    border-radius: 100px;
+    background: transparent;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { border-color: var(--leaf); color: var(--leaf); }
+  .filter-btn.active {
+    background: var(--leaf);
+    border-color: var(--leaf);
+    color: white;
+  }
+
+  /* MAIN */
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px 140px;
+  }
+
+  .results-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .results-count {
+    font-size: 13px;
+    color: var(--text-light);
+    font-weight: 400;
+  }
+  .results-count strong { color: var(--text-mid); font-weight: 500; }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    position: relative;
+    animation: fadeUp 0.3s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(61,43,31,0.12); }
+  .card.selected {
+    border-color: var(--leaf);
+  }
+
+  .card-img-wrap {
+    position: relative;
+    width: 100%;
+    padding-top: 85%;
+    background: var(--cream);
+    overflow: hidden;
+  }
+  .card-img-wrap img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  .card:hover .card-img-wrap img { transform: scale(1.04); }
+  .card-img-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--cream);
+  }
+  .card-img-placeholder svg {
+    width: 40px;
+    height: 40px;
+    stroke: var(--bark-light);
+    fill: none;
+    stroke-width: 1.5;
+  }
+  .card-img-placeholder span {
+    font-size: 11px;
+    color: var(--text-light);
+    text-align: center;
+    padding: 0 16px;
+  }
+
+  .check-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    background: var(--leaf);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    box-shadow: 0 2px 8px rgba(74,103,65,0.4);
+  }
+  .check-badge svg {
+    width: 14px;
+    height: 14px;
+    stroke: white;
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cat-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(253,251,248,0.92);
+    backdrop-filter: blur(4px);
+    border-radius: 100px;
+    padding: 3px 10px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--bark-mid);
+    letter-spacing: 0.3px;
+    z-index: 2;
+  }
+
+  .card-body {
+    padding: 14px 16px 16px;
+  }
+  .card-name {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.35;
+    margin-bottom: 12px;
+    min-height: 38px;
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-price {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--leaf);
+  }
+  .card-price span {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-light);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* Qty controls */
+  .qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .qty-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid var(--cream-dark);
+    background: var(--cream);
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .qty-btn:hover { border-color: var(--leaf); color: var(--leaf); background: var(--leaf-pale); }
+  .qty-num {
+    font-size: 15px;
+    font-weight: 500;
+    min-width: 22px;
+    text-align: center;
+    color: var(--text);
+  }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    padding: 80px 24px;
+    color: var(--text-light);
+  }
+  .empty svg { width: 48px; height: 48px; stroke: var(--bark-light); fill:none; stroke-width: 1.5; margin-bottom: 16px; }
+  .empty p { font-size: 15px; }
+
+  /* CART BAR */
+  .cart-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bark);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 200;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .cart-bar.visible { transform: translateY(0); }
+
+  .cart-info { flex: 1; }
+  .cart-label { font-size: 12px; color: var(--bark-light); margin-bottom: 2px; }
+  .cart-summary { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--cream); }
+  .cart-items { font-size: 12px; color: var(--bark-light); }
+
+  .wsp-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #25D366;
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 14px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .wsp-btn:hover { background: #22c55e; transform: scale(1.02); }
+  .wsp-btn svg { width: 20px; height: 20px; fill: white; }
+
+  /* PANEL */
+  .cart-panel-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(42,31,23,0.5);
+    z-index: 300;
+    backdrop-filter: blur(2px);
+  }
+  .cart-panel-overlay.open { display: flex; align-items: flex-end; }
+  .cart-panel {
+    background: var(--white);
+    border-radius: var(--radius) var(--radius) 0 0;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    max-height: 75vh;
+    overflow-y: auto;
+    padding: 24px;
+  }
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .panel-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+  }
+  .close-btn {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid var(--cream-dark);
+    background: var(--cream);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .close-btn svg { width: 14px; height: 14px; stroke: var(--text-mid); fill: none; stroke-width: 2; stroke-linecap: round; }
+
+  .panel-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--cream-dark);
+  }
+  .panel-item-name { flex: 1; font-size: 14px; color: var(--text); line-height: 1.3; }
+  .panel-item-qty { font-size: 13px; color: var(--text-light); }
+  .panel-item-price { font-weight: 500; font-size: 15px; color: var(--leaf); white-space: nowrap; }
+
+  .panel-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 2px solid var(--cream-dark);
+  }
+  .panel-total-label { font-size: 14px; color: var(--text-mid); }
+  .panel-total-amount { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text); }
+
+  .panel-wsp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 16px;
+    background: #25D366;
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .panel-wsp:hover { background: #22c55e; }
+  .panel-wsp svg { width: 20px; height: 20px; fill: white; }
+
+  @media (max-width: 600px) {
+    .hero { padding: 36px 20px 32px; }
+    .toolbar { padding: 12px 16px; }
+    .main { padding: 24px 16px 120px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .cart-bar { padding: 12px 16px; }
+    .cart-summary { font-size: 18px; }
+    .wsp-btn { padding: 12px 16px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">Liquidación de stock</div>
+    <h1>Juguetes de<br><em>Madera</em></h1>
+    <p>Juguetes didácticos seleccionados. Elegí lo que querés y te lo enviamos por WhatsApp.</p>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="search" placeholder="Buscar juguete…" oninput="render()">
+  </div>
+  <div class="filters" id="filters"></div>
+</div>
+
+<main class="main">
+  <div class="results-bar">
+    <div class="results-count" id="results-count"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<!-- Cart bar -->
+<div class="cart-bar" id="cart-bar">
+  <div class="cart-info">
+    <div class="cart-label">Tu pedido</div>
+    <div class="cart-summary" id="cart-total-bar">$0</div>
+    <div class="cart-items" id="cart-items-bar"></div>
+  </div>
+  <button class="wsp-btn" onclick="openPanel()">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    Ver pedido
+  </button>
+</div>
+
+<!-- Panel overlay -->
+<div class="cart-panel-overlay" id="panel-overlay" onclick="closePanel(event)">
+  <div class="cart-panel">
+    <div class="panel-header">
+      <h2>Tu pedido</h2>
+      <button class="close-btn" onclick="closePanel()">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="panel-items"></div>
+    <div class="panel-total">
+      <span class="panel-total-label">Total estimado</span>
+      <span class="panel-total-amount" id="panel-total"></span>
+    </div>
+    <button class="panel-wsp" onclick="sendWhatsApp()">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Enviar pedido por WhatsApp
+    </button>
+  </div>
+</div>
+
+<script>
+const WHATSAPP = "5491166572167";
+
+const productos = [
+  { id:1,  nombre:"Aprende a Dibujar - Tiger Tribe",            precio:10116, cat:"Arte y Creatividad", img:null },
+  { id:2,  nombre:"Aprendiendo Matemáticas",                    precio:19796, cat:"Educativos",          img:null },
+  { id:3,  nombre:"Arcoíris Duo",                               precio:13196, cat:"Otros",               img:null },
+  { id:4,  nombre:"Avión de Empuje - Coco",                     precio:23756, cat:"Vehículos",           img:null },
+  { id:5,  nombre:"Batidora - Classic World",                   precio:29476, cat:"Juego Simbólico",     img:null },
+  { id:6,  nombre:"Bloques de Encastre con Peine",              precio:50156, cat:"Bloques",             img:null },
+  { id:7,  nombre:"Bloques de Madera ABC/123",                  precio:53676, cat:"Bloques",             img:null },
+  { id:8,  nombre:"Bloques de Madera León - Classic World",     precio:18036, cat:"Bloques",             img:null },
+  { id:9,  nombre:"Bloques Inteligentes",                       precio:21996, cat:"Bloques",             img:null },
+  { id:10, nombre:"Caja de Actividades Jungla",                 precio:37396, cat:"Cajas",               img:null },
+  { id:11, nombre:"Cajón de Frutas Imantadas",                  precio:18036, cat:"Cajas",               img:null },
+  { id:12, nombre:"Camión de Herramientas",                     precio:47516, cat:"Vehículos",           img:null },
+  { id:13, nombre:"Camión Didáctico",                           precio:31236, cat:"Vehículos",           img:null },
+  { id:14, nombre:"Camión Mosquito",                            precio:30796, cat:"Vehículos",           img:null },
+  { id:15, nombre:"Carrera de Autitos - Classic World",         precio:29916, cat:"Vehículos",           img:null },
+  { id:16, nombre:"Cortando Fruta Cubeta",                      precio:10996, cat:"Juego Simbólico",     img:null },
+  { id:17, nombre:"Cortando Verdura Cubeta",                    precio:10996, cat:"Juego Simbólico",     img:null },
+  { id:18, nombre:"Crayones de Dedo Princesas - Tiger Tribe",   precio:10556, cat:"Arte y Creatividad",  img:null },
+  { id:19, nombre:"Descubro Animales del Mundo",                precio:28596, cat:"Educativos",          img:null },
+  { id:20, nombre:"Dinos del Agua",                             precio:17596, cat:"Otros",               img:null },
+  { id:21, nombre:"Encastre Geométrico con Ruedas",             precio:24416, cat:"Educativos",          img:null },
+  { id:22, nombre:"Jenga",                                      precio:26396, cat:"Juegos de Mesa",      img:null },
+  { id:23, nombre:"Juego de Encastre Geométrico",               precio:10556, cat:"Educativos",          img:null },
+  { id:24, nombre:"Kit de Extensión Cruces",                    precio:3516,  cat:"Bloques",             img:null },
+  { id:25, nombre:"Kit de Extensión Curvas",                    precio:3516,  cat:"Bloques",             img:null },
+  { id:26, nombre:"Laberinto con Cubo Didáctico",               precio:32996, cat:"Educativos",          img:null },
+  { id:27, nombre:"Laberinto en la Selva - Hape",               precio:35196, cat:"Educativos",          img:null },
+  { id:28, nombre:"Mariposa Didáctica",                         precio:21116, cat:"Educativos",          img:null },
+  { id:29, nombre:"Mi Primer Notebook - Pizarrón de Tiza",      precio:10116, cat:"Arte y Creatividad",  img:null },
+  { id:30, nombre:"Obstáculos",                                 precio:6596,  cat:"Otros",               img:null },
+  { id:31, nombre:"Payaso Apilable de Madera - Hape",           precio:17596, cat:"Bloques",             img:null },
+  { id:32, nombre:"Pelota Sensorial Grande - Edushape",         precio:11436, cat:"Otros",               img:null },
+  { id:33, nombre:"Piso de Goma Encastrable",                   precio:26396, cat:"Otros",               img:null },
+  { id:34, nombre:"Pista de Tren en la Ciudad para Armar",      precio:46196, cat:"Vehículos",           img:null },
+  { id:35, nombre:"Pista Madera Autopista",                     precio:39596, cat:"Vehículos",           img:null },
+  { id:36, nombre:"Pizarra Doble para Jugar",                   precio:20676, cat:"Arte y Creatividad",  img:null },
+  { id:37, nombre:"Pizarrón Educativo",                         precio:34316, cat:"Arte y Creatividad",  img:null },
+  { id:38, nombre:"Postcard Kit - Tiger Tribe",                 precio:10556, cat:"Arte y Creatividad",  img:null },
+  { id:39, nombre:"Prono Didáctico Cubo",                       precio:31676, cat:"Educativos",          img:null },
+  { id:40, nombre:"Prono Didáctico Mini Ciudad",                precio:26396, cat:"Educativos",          img:null },
+  { id:41, nombre:"Prono Grande - Flores",                      precio:33436, cat:"Educativos",          img:null },
+  { id:42, nombre:"Prono Laberinto",                            precio:31236, cat:"Educativos",          img:null },
+  { id:43, nombre:"Reno Navideño",                              precio:47516, cat:"Otros",               img:null },
+  { id:44, nombre:"Set de Baldes para el Baño",                 precio:21116, cat:"Otros",               img:null },
+  { id:45, nombre:"Tabla de Mercado",                           precio:33260, cat:"Juego Simbólico",     img:null },
+  { id:46, nombre:"Tablero de Aprendizaje - Letras y Figuras",  precio:23756, cat:"Educativos",          img:null },
+  { id:47, nombre:"Torta de Figuras Geométricas",               precio:26836, cat:"Educativos",          img:null },
+  { id:48, nombre:"Trencito por la Granja - Classic World",     precio:35196, cat:"Vehículos",           img:null },
+];
+
+productos.forEach(p => p.qty = 0);
+
+const cats = ["Todos", ...new Set(productos.map(p => p.cat))].sort((a,b) => a === "Todos" ? -1 : b === "Todos" ? 1 : a.localeCompare(b));
+let activeCat = "Todos";
+
+function fmt(n) {
+  return "$" + Math.round(n).toLocaleString("es-AR");
+}
+
+function render() {
+  const q = (document.getElementById("search").value || "").toLowerCase().trim();
+  const filtered = productos.filter(p =>
+    (activeCat === "Todos" || p.cat === activeCat) &&
+    (!q || p.nombre.toLowerCase().includes(q))
+  );
+
+  // Filters
+  document.getElementById("filters").innerHTML = cats.map(c =>
+    `<button class="filter-btn ${c === activeCat ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
+  ).join("");
+
+  // Count
+  document.getElementById("results-count").innerHTML =
+    `<strong>${filtered.length}</strong> producto${filtered.length !== 1 ? "s" : ""}`;
+
+  // Grid
+  if (filtered.length === 0) {
+    document.getElementById("grid").innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <p>No encontramos "<strong>${q}</strong>"</p>
+      </div>`;
+    return;
+  }
+
+  document.getElementById("grid").innerHTML = filtered.map((p, i) => {
+    const idx = productos.indexOf(p);
+    const sel = p.qty > 0;
+    const delay = Math.min(i * 30, 300);
+    return `
+      <div class="card ${sel ? "selected" : ""}" onclick="toggleCard(${idx})" style="animation-delay:${delay}ms">
+        <div class="card-img-wrap">
+          ${p.img
+            ? `<img src="${p.img}" alt="${p.nombre}" loading="lazy">`
+            : `<div class="card-img-placeholder">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>Foto próximamente</span>
+              </div>`
+          }
+          <div class="cat-badge">${p.cat}</div>
+          ${sel ? `<div class="check-badge"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>` : ""}
+        </div>
+        <div class="card-body">
+          <div class="card-name">${p.nombre}</div>
+          <div class="card-footer">
+            <div class="card-price">
+              <span>precio</span>
+              ${fmt(p.precio)}
+            </div>
+          </div>
+          ${sel ? `
+            <div class="qty-controls" onclick="event.stopPropagation()">
+              <button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button>
+              <span class="qty-num">${p.qty}</span>
+              <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+            </div>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+
+  renderCartBar();
+}
+
+function setCat(c) { activeCat = c; render(); }
+
+function toggleCard(idx) {
+  productos[idx].qty = productos[idx].qty === 0 ? 1 : 0;
+  render();
+}
+
+function changeQty(idx, d) {
+  productos[idx].qty = Math.max(0, productos[idx].qty + d);
+  render();
+}
+
+function renderCartBar() {
+  const carrito = productos.filter(p => p.qty > 0);
+  const total = carrito.reduce((s, p) => s + p.precio * p.qty, 0);
+  const bar = document.getElementById("cart-bar");
+
+  if (carrito.length === 0) {
+    bar.classList.remove("visible");
+    return;
+  }
+  bar.classList.add("visible");
+  document.getElementById("cart-total-bar").textContent = fmt(total);
+  const items = carrito.reduce((s,p) => s + p.qty, 0);
+  document.getElementById("cart-items-bar").textContent = `${items} artículo${items !== 1 ? "s" : ""}`;
+}
+
+function openPanel() {
+  const carrito = productos.filter(p => p.qty > 0);
+  const total = carrito.reduce((s, p) => s + p.precio * p.qty, 0);
+
+  document.getElementById("panel-items").innerHTML = carrito.map(p => `
+    <div class="panel-item">
+      <div class="panel-item-name">${p.nombre}</div>
+      <div class="panel-item-qty">×${p.qty}</div>
+      <div class="panel-item-price">${fmt(p.precio * p.qty)}</div>
+    </div>`).join("");
+
+  document.getElementById("panel-total").textContent = fmt(total);
+  document.getElementById("panel-overlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closePanel(e) {
+  if (!e || e.target === document.getElementById("panel-overlay") || !e.target) {
+    document.getElementById("panel-overlay").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+}
+
+function sendWhatsApp() {
+  const carrito = productos.filter(p => p.qty > 0);
+  if (!carrito.length) return;
+  const total = carrito.reduce((s, p) => s + p.precio * p.qty, 0);
+  let msg = "¡Hola! Me gustaría hacer el siguiente pedido:\n\n";
+  carrito.forEach(p => {
+    msg += `• ${p.nombre}`;
+    if (p.qty > 1) msg += ` (x${p.qty})`;
+    msg += ` — ${fmt(p.precio * p.qty)}\n`;
+  });
+  msg += `\n*Total: ${fmt(total)}*\n\n¿Cómo coordinamos? 😊`;
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+render();
+</script>
+</body>
+</html>
